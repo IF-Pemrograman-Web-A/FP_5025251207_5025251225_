@@ -14,15 +14,13 @@ return [
     ['GET', '~^/api/admin/categories$~', static fn (Request $request) => ApiController::adminCategories()],
     ['POST', '~^/api/admin/categories$~', static fn (Request $request) => ApiController::createCategory($request)],
     ['PATCH', '~^/api/admin/categories/(\d+)$~', static fn (Request $request, string $id) => ApiController::updateCategory($request, (int) $id)],
-    ['DELETE', '~^/api/admin/categories/(\d+)$~', static fn (Request $request, string $id) => ApiController::archiveCategory((int) $id)],
-    ['POST', '~^/api/admin/categories/(\d+)/restore$~', static fn (Request $request, string $id) => ApiController::restoreCategory((int) $id)],
+    ['DELETE', '~^/api/admin/categories/(\d+)$~', static fn (Request $request, string $id) => ApiController::deleteCategory((int) $id)],
 
     ['GET', '~^/api/admin/products$~', static fn (Request $request) => ApiController::adminProducts()],
     ['POST', '~^/api/admin/products$~', static fn (Request $request) => ApiController::createProduct($request)],
     ['PATCH', '~^/api/admin/products/(\d+)$~', static fn (Request $request, string $id) => ApiController::updateProduct($request, (int) $id)],
     ['POST', '~^/api/admin/products/(\d+)$~', static fn (Request $request, string $id) => ApiController::updateProduct($request, (int) $id)],
-    ['DELETE', '~^/api/admin/products/(\d+)$~', static fn (Request $request, string $id) => ApiController::archiveProduct((int) $id)],
-    ['POST', '~^/api/admin/products/(\d+)/restore$~', static fn (Request $request, string $id) => ApiController::restoreProduct((int) $id)],
+    ['DELETE', '~^/api/admin/products/(\d+)$~', static fn (Request $request, string $id) => ApiController::deleteProduct((int) $id)],
 
     ['GET', '~^/api/cart$~', static fn (Request $request) => ApiController::cart()],
     ['POST', '~^/api/cart/items$~', static fn (Request $request) => ApiController::addCartItem($request)],
