@@ -22,11 +22,17 @@ trait AuthActions
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) {
             throw new HttpError('Alamat email tidak valid.');
         }
-        
+
+        $password = (string) ($data['password'] ?? '');
+        if (strlen($password) < 8) {
+            throw new HttpError('Password minimal 8 karakter.');
+        }
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+
         $pdo = Database::connection();
         try {
-            $statement = $pdo->prepare("INSERT INTO users (name, email, role) VALUES (?, ?, 'customer')");
-            $statement->execute([$name, $email]);
+            $statement = $pdo->prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'customer')");
+            $statement->execute([$name, $email, $hash]);
         } catch (PDOException $error) {
             if ((string) $error->getCode() === '23000') {
                 throw new HttpError('Email sudah terdaftar.', 409);
@@ -42,22 +48,26 @@ trait AuthActions
     {
         $data = $request->body();
         $email = strtolower(trim((string) ($data['email'] ?? '')));
-        
+        $password = (string) ($data['password'] ?? '');
+
         if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 120) {
-            throw new HttpError('Alamat email tidak valid.', 401);
+            throw new HttpError('Email atau password salah.', 401);
         }
 
-        $statement = Database::connection()->prepare('SELECT id, name, email, role FROM users WHERE email = ? LIMIT 1');
+        $statement = Database::connection()->prepare('SELECT id, name, email, role, password_hash FROM users WHERE email = ? LIMIT 1');
         $statement->execute([$email]);
         $user = $statement->fetch();
 
-        if (!$user) {
-            throw new HttpError('Email belum terdaftar.', 401);
+        // Pesan sama untuk email tidak ada dan password salah, agar email tidak bisa ditebak
+        if (!$user || !password_verify($password, (string) $user['password_hash'])) {
+            throw new HttpError('Email atau password salah.', 401);
         }
+
+        unset($user['password_hash']); // jangan kirim hash ke browser
 
         session_regenerate_id(true);
         $_SESSION['user_id'] = (int) $user['id'];
-        
+
         ApiResponse::json(['user' => $user]);
     }
 
