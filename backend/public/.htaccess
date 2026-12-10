@@ -1,0 +1,10 @@
+Options -Indexes
+RewriteEngine On
+
+# File statis di /app dan /uploads tetap dilayani langsung.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# API dan halaman awal menggunakan front controller PHP.
+RewriteRule ^ index.php [QSA,L]
