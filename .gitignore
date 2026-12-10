@@ -5,9 +5,13 @@ node_modules/
 vendor/
 dist/
 build/
+backend/public/app/
 backend/public/uploads/*
 !backend/public/uploads/seed/
 !backend/public/uploads/.gitkeep
+!backend/public/uploads/products/
+backend/public/uploads/products/*
+!backend/public/uploads/products/.gitkeep
 .DS_Store
 Thumbs.db
 .idea/
