@@ -1,28 +1,38 @@
 # FP_5025251207_5025251225_DuaArah
 
-DuaArah adalah toko kopi daring yang dikembangkan sebagai proyek akhir Pemrograman Web ITS.
-Aplikasi ini menyediakan katalog produk kopi dan alur pemesanan yang dikelola melalui REST API.
-
-## Fitur
-
-## Teknologi
-
-## ERD
 
 ## Endpoint
 
+Semua endpoint menggunakan prefix `/api`. Daftar method, akses, body request, dan contoh tersedia di [docs/API.md](docs/API.md). ERD tersedia sebagai [docs/ERD.png](docs/ERD.png).
+
 ## Cara Menjalankan
 
-Buat database berikut, lalu impor `database/schema.sql` dan `database/seed.sql` ke `db_duaarah`:
+Buat database dan impor schema serta seed dari root repository:
 
-```sql
-CREATE DATABASE db_duaarah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```sh
+mysql -u root -p < database/schema.sql
+mysql -u root -p db_DuaArah < database/seed.sql
 ```
 
-## Cara Testing
+`schema.sql` sudah mencakup kolom `archived_at` pada produk dan kategori. Jika database sudah dibuat dari schema versi sebelumnya, jalankan perintah `ALTER TABLE` berikut satu kali sebelum menjalankan backend:
 
-## Production URL
+```sql
+ALTER TABLE categories ADD COLUMN archived_at TIMESTAMP NULL DEFAULT NULL, ADD INDEX idx_categories_archived_at (archived_at);
+ALTER TABLE products ADD COLUMN archived_at TIMESTAMP NULL DEFAULT NULL, ADD INDEX idx_products_archived_at (archived_at);
+```
 
-## Video Demo
+Salin konfigurasi backend, isi kredensial MySQL di `backend/.env`, lalu mulai server:
 
-## Penggunaan AI
+```sh
+cp backend/.env.example backend/.env
+php -S 127.0.0.1:8000 -t backend/public backend/public/index.php
+```
+
+Periksa `http://127.0.0.1:8000/api/health`. Panduan tambahan ada di [backend/README.md](backend/README.md).
+
+Akun seed untuk demo lokal:
+
+| Peran | Email | Kata sandi |
+| --- | --- | --- |
+| Admin | `Akuganteng@gmail.com` atau `Cantiknya@gmail.com` | `admin123` |
+| Pembeli | `sadirman@gmail.com` atau `rizky@gmail.com` | `customer123` |
