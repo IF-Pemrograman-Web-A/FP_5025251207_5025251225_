@@ -17,11 +17,11 @@ trait CartActions
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {
-            $query = $pdo->prepare('SELECT p.stock FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = ? AND p.archived_at IS NULL AND c.archived_at IS NULL FOR UPDATE');
+            $query = $pdo->prepare('SELECT p.stock FROM products p JOIN categories c ON c.id = p.category_id WHERE p.id = ? FOR UPDATE');
             $query->execute([$productId]);
             $product = $query->fetch();
             if (!$product) {
-                throw new HttpError('Produk tidak ditemukan atau tidak dijual.', 404);
+                throw new HttpError('Produk tidak ditemukan.', 404);
             }
             $currentQuery = $pdo->prepare('SELECT quantity FROM cart_items WHERE user_id = ? AND product_id = ? FOR UPDATE');
             $currentQuery->execute([$user['id'], $productId]);
@@ -44,14 +44,13 @@ trait CartActions
         $user = self::user();
         $quantity = self::integer($request->body()['quantity'] ?? null, 'Jumlah');
         $pdo = Database::connection();
-        $update = $pdo->prepare('UPDATE cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id SET ci.quantity = ? WHERE ci.id = ? AND ci.user_id = ? AND p.archived_at IS NULL AND c.archived_at IS NULL AND ? <= p.stock');
+        $update = $pdo->prepare('UPDATE cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id SET ci.quantity = ? WHERE ci.id = ? AND ci.user_id = ? AND ? <= p.stock');
         $update->execute([$quantity, $id, $user['id'], $quantity]);
         if ($update->rowCount() === 0) {
-            $find = $pdo->prepare('SELECT ci.id, p.stock, p.archived_at, c.archived_at AS category_archived_at FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.id = ? AND ci.user_id = ?');
+            $find = $pdo->prepare('SELECT ci.id, p.stock FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.id = ? AND ci.user_id = ?');
             $find->execute([$id, $user['id']]);
             $item = $find->fetch();
             if (!$item) throw new HttpError('Item keranjang tidak ditemukan.', 404);
-            if ($item['archived_at'] !== null || $item['category_archived_at'] !== null) throw new HttpError('Produk atau kategorinya sudah tidak dijual.', 409);
             throw new HttpError('Jumlah melebihi stok yang tersedia (' . $item['stock'] . ').', 409);
         }
         ApiResponse::json(self::cartData((int) $user['id']));
@@ -67,7 +66,7 @@ trait CartActions
 
     private static function cartData(int $userId): array
     {
-        $query = Database::connection()->prepare('SELECT ci.id, ci.product_id, ci.quantity, p.name, p.price, p.stock, p.image_url, p.archived_at, c.archived_at AS category_archived_at FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.user_id = ? ORDER BY ci.id');
+        $query = Database::connection()->prepare('SELECT ci.id, ci.product_id, ci.quantity, p.name, p.price, p.stock, p.image_url FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.user_id = ? ORDER BY ci.id');
         $query->execute([$userId]);
         $items = $query->fetchAll();
         $total = 0.0;

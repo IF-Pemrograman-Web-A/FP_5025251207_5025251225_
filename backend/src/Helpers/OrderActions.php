@@ -19,14 +19,14 @@ trait OrderActions
         $pdo = Database::connection();
         $pdo->beginTransaction();
         try {
-            $query = $pdo->prepare('SELECT ci.product_id, ci.quantity, p.price, p.name, p.archived_at, c.archived_at AS category_archived_at FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.user_id = ? ORDER BY ci.id FOR UPDATE');
+            $query = $pdo->prepare('SELECT ci.product_id, ci.quantity, p.price, p.name, p.stock FROM cart_items ci JOIN products p ON p.id = ci.product_id JOIN categories c ON c.id = p.category_id WHERE ci.user_id = ? ORDER BY ci.id FOR UPDATE');
             $query->execute([$user['id']]);
             $items = $query->fetchAll();
             if (!$items) throw new HttpError('Keranjang masih kosong.');
             $total = 0.0;
             foreach ($items as $item) {
-                if ($item['archived_at'] !== null || $item['category_archived_at'] !== null) {
-                    throw new HttpError('Produk ' . $item['name'] . ' sudah tidak dijual. Hapus dari keranjang terlebih dahulu.', 409);
+                if ((int) $item['stock'] < (int) $item['quantity']) {
+                    throw new HttpError('Stok ' . $item['name'] . ' tidak mencukupi.', 409);
                 }
                 $total += (float) $item['price'] * (int) $item['quantity'];
             }

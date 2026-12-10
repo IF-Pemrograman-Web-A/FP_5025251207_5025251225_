@@ -5,14 +5,14 @@ trait CatalogActions
 {
     public static function categories(): never
     {
-        $rows = Database::connection()->query('SELECT id, name, description FROM categories WHERE archived_at IS NULL ORDER BY name')->fetchAll();
+        $rows = Database::connection()->query('SELECT id, name, description FROM categories ORDER BY name')->fetchAll();
         ApiResponse::json(['categories' => $rows]);
     }
 
     public static function adminCategories(): never
     {
         self::admin();
-        $rows = Database::connection()->query('SELECT id, name, description, archived_at FROM categories ORDER BY archived_at IS NOT NULL, name')->fetchAll();
+        $rows = Database::connection()->query('SELECT id, name, description FROM categories ORDER BY name')->fetchAll();
         ApiResponse::json(['categories' => $rows]);
     }
 
@@ -31,7 +31,7 @@ trait CatalogActions
             }
             throw $error;
         }
-        ApiResponse::json(['category' => ['id' => (int) Database::connection()->lastInsertId(), 'name' => $name, 'description' => $description]], 201);
+        ApiResponse::json(['category' => ['id' => (int) Database::connection()->lastInsertId(), 'name' => $name, 'description' => $description === '' ? null : $description]], 201);
     }
 
     public static function updateCategory(Request $request, int $id): never
@@ -50,30 +50,28 @@ trait CatalogActions
             throw $error;
         }
         self::findCategory($id);
-        ApiResponse::json(['category' => ['id' => $id, 'name' => $name, 'description' => $description]]);
+        ApiResponse::json(['category' => ['id' => $id, 'name' => $name, 'description' => $description === '' ? null : $description]]);
     }
 
-    public static function archiveCategory(int $id): never
+    public static function deleteCategory(int $id): never
     {
         self::admin();
-        $statement = Database::connection()->prepare('UPDATE categories SET archived_at = CURRENT_TIMESTAMP WHERE id = ? AND archived_at IS NULL');
-        $statement->execute([$id]);
         self::findCategory($id);
-        ApiResponse::json(['ok' => true]);
-    }
-
-    public static function restoreCategory(int $id): never
-    {
-        self::admin();
-        $statement = Database::connection()->prepare('UPDATE categories SET archived_at = NULL WHERE id = ? AND archived_at IS NOT NULL');
-        $statement->execute([$id]);
-        self::findCategory($id);
+        try {
+            $statement = Database::connection()->prepare('DELETE FROM categories WHERE id = ?');
+            $statement->execute([$id]);
+        } catch (PDOException $error) {
+            if ((string) $error->getCode() === '23000') {
+                throw new HttpError('Kategori masih dipakai oleh produk.', 409);
+            }
+            throw $error;
+        }
         ApiResponse::json(['ok' => true]);
     }
 
     public static function products(Request $request): never
     {
-        $where = ['p.archived_at IS NULL', 'c.archived_at IS NULL'];
+        $where = [];
         $params = [];
         $query = trim((string) ($request->query['q'] ?? ''));
         if ($query !== '') {
@@ -93,7 +91,11 @@ trait CatalogActions
             $where[] = 'p.price <= ?';
             $params[] = self::price($request->query['max_price']);
         }
-        $sql = 'SELECT p.id, p.category_id, c.name AS category_name, p.name, p.description, p.price, p.stock, p.image_url FROM products p JOIN categories c ON c.id = p.category_id WHERE ' . implode(' AND ', $where) . ' ORDER BY p.created_at DESC, p.id DESC';
+        $sql = 'SELECT p.id, p.category_id, c.name AS category_name, p.name, p.description, p.price, p.stock, p.image_url FROM products p JOIN categories c ON c.id = p.category_id';
+        if ($where) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $sql .= ' ORDER BY p.created_at DESC, p.id DESC';
         $statement = Database::connection()->prepare($sql);
         $statement->execute($params);
         ApiResponse::json(['products' => $statement->fetchAll()]);
@@ -102,7 +104,7 @@ trait CatalogActions
     public static function adminProducts(): never
     {
         self::admin();
-        $rows = Database::connection()->query('SELECT p.id, p.category_id, c.name AS category_name, p.name, p.description, p.price, p.stock, p.image_url, p.archived_at FROM products p JOIN categories c ON c.id = p.category_id ORDER BY p.archived_at IS NOT NULL, p.created_at DESC')->fetchAll();
+        $rows = Database::connection()->query('SELECT p.id, p.category_id, c.name AS category_name, p.name, p.description, p.price, p.stock, p.image_url FROM products p JOIN categories c ON c.id = p.category_id ORDER BY p.created_at DESC, p.id DESC')->fetchAll();
         ApiResponse::json(['products' => $rows]);
     }
 
@@ -132,28 +134,27 @@ trait CatalogActions
         self::productResponse($id);
     }
 
-    public static function archiveProduct(int $id): never
+    public static function deleteProduct(int $id): never
     {
         self::admin();
-        $statement = Database::connection()->prepare('UPDATE products SET archived_at = CURRENT_TIMESTAMP WHERE id = ? AND archived_at IS NULL');
-        $statement->execute([$id]);
-        self::findProduct($id);
-        ApiResponse::json(['ok' => true]);
-    }
-
-    public static function restoreProduct(int $id): never
-    {
-        self::admin();
-        $statement = Database::connection()->prepare('UPDATE products SET archived_at = NULL WHERE id = ? AND archived_at IS NOT NULL');
-        $statement->execute([$id]);
-        self::findProduct($id);
+        $current = self::findProduct($id);
+        try {
+            $statement = Database::connection()->prepare('DELETE FROM products WHERE id = ?');
+            $statement->execute([$id]);
+        } catch (PDOException $error) {
+            if ((string) $error->getCode() === '23000') {
+                throw new HttpError('Produk sudah tercatat di keranjang atau pesanan.', 409);
+            }
+            throw $error;
+        }
+        self::removeImage($current['image_url']);
         ApiResponse::json(['ok' => true]);
     }
 
     private static function productFields(array $data): array
     {
         $categoryId = self::integer($data['category_id'] ?? null, 'Kategori');
-        $category = Database::connection()->prepare('SELECT 1 FROM categories WHERE id = ? AND archived_at IS NULL');
+        $category = Database::connection()->prepare('SELECT 1 FROM categories WHERE id = ?');
         $category->execute([$categoryId]);
         if (!$category->fetchColumn()) throw new HttpError('Kategori tidak ditemukan.');
         return [
@@ -192,7 +193,7 @@ trait CatalogActions
 
     private static function findCategory(int $id): array
     {
-        $query = Database::connection()->prepare('SELECT id, name, description, archived_at FROM categories WHERE id = ?');
+        $query = Database::connection()->prepare('SELECT id, name, description FROM categories WHERE id = ?');
         $query->execute([$id]);
         $row = $query->fetch();
         if (!$row) throw new HttpError('Kategori tidak ditemukan.', 404);
