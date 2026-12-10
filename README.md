@@ -13,6 +13,12 @@ Aplikasi ini menyediakan katalog produk kopi dan alur pemesanan yang dikelola me
 
 ## Cara Menjalankan
 
+Buat database berikut, lalu impor `database/schema.sql` dan `database/seed.sql` ke `db_duaarah`:
+
+```sql
+CREATE DATABASE db_duaarah CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
 ## Cara Testing
 
 ## Production URL
@@ -20,5 +26,3 @@ Aplikasi ini menyediakan katalog produk kopi dan alur pemesanan yang dikelola me
 ## Video Demo
 
 ## Penggunaan AI
-
-Lihat docs/ai/PROMPTS.md
