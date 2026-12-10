@@ -1,22 +1,38 @@
--- Data contoh. Password semua akun: password123
-USE ecommerce;
+USE db_DuaArah;
 
-INSERT INTO users (name, email, password_hash, role) VALUES
-('Admin Toko',  'admin@example.com', '$2y$10$m5YRkSibEoqdQ/OGrUtC7uHoUvRr6cOcxYH.vXSkw5syeSuB2gYkm', 'admin'),
-('Budi Pembeli','budi@example.com',  '$2y$10$m5YRkSibEoqdQ/OGrUtC7uHoUvRr6cOcxYH.vXSkw5syeSuB2gYkm', 'buyer'),
-('Sari Pembeli','sari@example.com',  '$2y$10$m5YRkSibEoqdQ/OGrUtC7uHoUvRr6cOcxYH.vXSkw5syeSuB2gYkm', 'buyer');
+INSERT INTO users (id, name, email, role) VALUES
+(1, 'Fayyadh', 'Akuganteng@gmail.com', 'admin'),
+(2, 'Kezia', 'Cantiknya@gmail.com', 'admin'),
+(3, 'Sadirman', 'sadirman@gmail.com', 'customer'),
+(4, 'Rizky', 'rizky@gmail.com', 'customer');
 
-INSERT INTO categories (name) VALUES
-('Elektronik'), ('Fashion'), ('Buku'), ('Peralatan Rumah');
+INSERT INTO categories (id, name, description) VALUES
+(1, 'Classic', 'Menu kopi klasik dengan cita rasa yang familiar dan nikmat.'),
+(2, 'Crafted', 'Kopi spesial dengan teknik seduh dan bahan pilihan untuk pengalaman unik.'),
+(3, 'Kopsu', 'Kopi susah dan premium, cocok untuk para pemula'),
+(4, 'Pastry & Snacks', 'Makanan ringan dan pastry untuk menemani kopi Anda.');
 
-INSERT INTO products (category_id, name, description, price, stock, image_path) VALUES
-(1, 'Headphone Nirkabel',   'Bluetooth 5.0, baterai 30 jam.',        350000, 25, NULL),
-(1, 'Power Bank 10.000 mAh','Dua port USB, pengisian cepat.',        180000, 40, NULL),
-(1, 'Keyboard Mekanik',     'Switch blue, layout 87 tombol.',        450000, 15, NULL),
-(2, 'Kaos Polos Katun',     'Bahan katun combed 30s, tersedia M-XL.', 75000, 100, NULL),
-(2, 'Jaket Hoodie',         'Fleece tebal, nyaman dipakai harian.',  220000, 30, NULL),
-(2, 'Tas Ransel Kampus',    'Muat laptop 15 inci, anti air.',        260000, 20, NULL),
-(3, 'Pemrograman Web Dasar','Panduan HTML, CSS, JavaScript.',         95000, 50, NULL),
-(3, 'Basis Data MySQL',     'Dari SQL dasar sampai optimasi.',       110000, 35, NULL),
-(4, 'Lampu Meja LED',       'Tiga mode cahaya, hemat energi.',        85000, 45, NULL),
-(4, 'Botol Minum 1 Liter',  'Stainless steel, tahan panas dan dingin.',65000, 60, NULL);
+INSERT INTO products (id, category_id, name, description, price, stock) VALUES
+(1, 1, 'Iced Americano', 'Espresso klasik dengan air dingin yang menyegarkan.', 18000.00, 50),
+(2, 1, 'Hot Long Black', 'Double ristretto panas dengan body seimbang.', 19000.00, 40),
+(3, 2, 'DuaArah Signature Pour Over', 'Seduhan manual spesial dengan aroma floral dan fruity.', 28000.00, 25),
+(4, 2, 'Dirty Matcha Espresso', 'Perpaduan matcha pilihan, susu dingin, dan shot espresso.', 30000.00, 20),
+(5, 3, 'Kopsu Gula Aren DuaArah', 'Kopi susu gula aren andalan dengan rasa creamy yang pas.', 22000.00, 60),
+(6, 3, 'Kopsu Caramel Cream', 'Kopi susu lembut dengan sentuhan karamel manis.', 24000.00, 35),
+(7, 4, 'Butter Croissant', 'Pastry renyah di luar dan lembut di dalam.', 20000.00, 20),
+(8, 4, 'Chocolate Chip Cookie', 'Cookie hangat dengan potongan cokelat melimpah.', 16000.00, 30),
+(9, 4, 'Fudgy Espresso Brownies', 'Brownies cokelat pekat dengan sentuhan espresso.', 24000.00, 22);
+
+INSERT INTO cart_items (id, user_id, product_id, quantity) VALUES
+(1, 3, 5, 2),
+(2, 3, 7, 1),
+(3, 4, 1, 1);
+
+INSERT INTO orders (id, order_code, user_id, total_amount, payment_method, payment_status, order_status, notes, paid_at) VALUES
+(1, 'DA-20261210-001', 3, 64000.00, 'qris', 'paid', 'completed', 'Es batu normal ya', '2026-12-10 13:20:00'),
+(2, 'DA-20261210-002', 4, 18000.00, 'cash', 'pending', 'waiting_payment', 'Ambil langsung di kasir', NULL);
+
+INSERT INTO order_items (id, order_id, product_id, quantity, subtotal) VALUES
+(1, 1, 5, 2, 44000.00),
+(2, 1, 7, 1, 20000.00),
+(3, 2, 1, 1, 18000.00);
