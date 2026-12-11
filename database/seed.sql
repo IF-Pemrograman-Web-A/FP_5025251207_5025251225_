@@ -1,10 +1,10 @@
 USE db_DuaArah;
 
-INSERT INTO users (id, name, email, role) VALUES
-(1, 'Fayyadh',  'Akuganteng@gmail.com', 'admin'),
-(2, 'Kezia',    'Cantiknya@gmail.com',  'admin'),
-(3, 'Sadirman', 'sadirman@gmail.com',   'customer'),
-(4, 'Rizky',    'rizky@gmail.com',      'customer');
+INSERT INTO users (id, name, email, password_hash, role) VALUES
+(1, 'Fayyadh',  'Akuganteng@gmail.com', 'secret~+removed', 'admin'),
+(2, 'Kezia',    'Cantiknya@gmail.com',  'secret~+removed', 'admin'),
+(3, 'Sadirman', 'sadirman@gmail.com',   'secret~+removed', 'customer'),
+(4, 'Rizky',    'rizky@gmail.com',      'secret~+removed', 'customer');
 
 INSERT INTO categories (id, name, description) VALUES
 (1, 'Classic', 'Menu kopi klasik dengan cita rasa yang familiar dan nikmat.'),

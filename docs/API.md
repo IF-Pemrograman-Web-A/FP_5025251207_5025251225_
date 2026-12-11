@@ -16,13 +16,13 @@ Untuk operasi yang gagal, server mengirim status HTTP yang sesuai dan body seper
 | --- | --- | --- | --- |
 | GET | `/auth/me` | Publik | Mengembalikan `{ user: null }` atau user aktif. |
 | POST | `/auth/register` | Publik | Daftar pembeli. Body: `name`, `email`, `password` (min. 8 karakter). |
-| POST | `/auth/login` | Publik | Body: `email`, `password`. Mengembalikan objek `user`. |
+| POST | `/auth/login` | Publik | Body: `email`. Mengembalikan objek `user`. |
 | POST | `/auth/logout` | Sesi | Menghapus sesi login. |
 
 Contoh login:
 
 ```json
-{ "email": "sadirman@gmail.com", "password": "customer123" }
+{ "email": "sadirman@gmail.com": "customer123" }
 ```
 
 ## Katalog dan kategori
