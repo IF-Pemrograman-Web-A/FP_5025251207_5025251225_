@@ -21,9 +21,9 @@ const GAMBAR_MENU = {
   'Kopsu Caramel Cream': kopsuCaramelImg,
   'Kopsu Gula Aren DuaArah': kopsuGulaArenImg,
   'Dirty Matcha Espresso': matchaImg,
-  'Americano': americanoImg,
-  'Hot Black': hotBlackImg,
-  'Pour Over': pourOverImg,
+  'Iced Americano': americanoImg,
+  'Hot Long Black': hotBlackImg,
+  'DuaArah Signature Pour Over': pourOverImg,
 };
 
 export default function Catalog() {
